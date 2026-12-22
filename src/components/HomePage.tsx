@@ -255,7 +255,6 @@ export function HomePage({
     { key: 'tomato', label: t.cropTomato, photo: CROP_PHOTOS.tomato, alt: t.imgSampleTomato },
     { key: 'pepper', label: t.cropPepper, photo: CROP_PHOTOS.pepper, alt: t.imgCropRecord },
     { key: 'yam', label: t.cropYam, photo: CROP_PHOTOS.yam, alt: t.imgCropTubers },
-    { key: 'rice', label: t.cropRice, photo: CROP_PHOTOS.rice, alt: t.imgCropMaize },
   ];
 
   const howSteps = [

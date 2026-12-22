@@ -10,6 +10,7 @@ import {
   type UserProfile,
 } from '../lib/accountService';
 import { formatMessage, type Translations } from '../lib/i18n';
+import { AppPhoto } from './AppPhoto';
 import { ConfirmDialog } from './ConfirmDialog';
 import { GuestBanner } from './GuestBanner';
 
@@ -41,7 +42,6 @@ export function BuyerHomeScreen({
 }: BuyerHomeScreenProps) {
   const [showForm, setShowForm] = useState(defaultOpenForm);
   const [filter, setFilter] = useState<'all' | BuyerRecordStatus>('all');
-  const [bannerImgFailed, setBannerImgFailed] = useState(false);
 
   const [crop, setCrop] = useState('');
   const [quantity, setQuantity] = useState('');
@@ -189,20 +189,17 @@ export function BuyerHomeScreen({
           </div>
         </div>
 
-        <div className="md:col-span-5 relative min-h-[150px] bg-[#ECEFE9]">
-          {!bannerImgFailed ? (
-            <img
-              src={IMAGES.marketProduce}
-              alt="Woven baskets of fresh Nigerian market produce"
-              referrerPolicy="no-referrer"
-              onError={() => setBannerImgFailed(true)}
-              className="w-full h-full object-cover md:absolute md:inset-0"
-            />
-          ) : (
-            <div className="w-full h-full bg-gradient-to-br from-[#14532D] to-[#1D6B3B] flex items-center justify-center p-6">
-              <ShoppingBasket className="h-10 w-10 text-white/90" aria-hidden="true" />
-            </div>
-          )}
+        <div className="md:col-span-5 relative min-h-[180px] bg-[#EEF6EC]">
+          <AppPhoto
+            src={IMAGES.marketProduce}
+            alt={t.imgMarketProduce}
+            width={900}
+            height={502}
+            aspectClass="h-full w-full min-h-[180px]"
+            roundedClass="rounded-none"
+            fallbackIcon={ShoppingBasket}
+            fallbackLabel={t.buyerHomeTitle}
+          />
         </div>
       </section>
 
@@ -422,8 +419,20 @@ export function BuyerHomeScreen({
         </div>
 
         {filteredRecords.length === 0 ? (
-          <div className="rounded-3xl bg-white border border-[#E2E7DF] p-8 text-center">
-            <h3 className="font-display text-lg font-bold text-[#17201A]">
+          <div className="rounded-2xl bg-white border border-[#E2E7DF] p-6 sm:p-8 text-center space-y-4">
+            <div className="mx-auto max-w-sm">
+              <AppPhoto
+                src={IMAGES.marketProduce}
+                alt={t.imgMarketProduce}
+                width={900}
+                height={502}
+                aspectClass="aspect-[16/10]"
+                roundedClass="rounded-2xl"
+                fallbackIcon={ShoppingBasket}
+                fallbackLabel={t.buyerEmptyTitle}
+              />
+            </div>
+            <h3 className="font-display text-xl font-bold text-[#17201A]">
               {t.buyerEmptyTitle}
             </h3>
             <p className="mt-1.5 text-sm text-[#4C5950] max-w-md mx-auto">

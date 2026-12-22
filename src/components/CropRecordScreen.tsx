@@ -30,7 +30,8 @@ import {
   Wheat,
   XCircle,
 } from 'lucide-react';
-import type { Language } from '../lib/constants';
+import { IMAGES, type Language } from '../lib/constants';
+import { AppPhoto } from './AppPhoto';
 import {
   ACTIVITY_TYPES,
   AMOUNT_UNITS,
@@ -2452,8 +2453,19 @@ export function CropRecordScreen({
       )}
 
       {visibleRecords.length === 0 ? (
-        <div className="rounded-3xl bg-white border border-[#E2E7DF] p-8 text-center space-y-3">
-          <ClipboardList className="h-10 w-10 text-[#4D7C0F] mx-auto" strokeWidth={1.6} aria-hidden="true" />
+        <div className="rounded-2xl bg-white border border-[#E2E7DF] p-6 sm:p-8 text-center space-y-4 shadow-sm">
+          <div className="mx-auto max-w-sm">
+            <AppPhoto
+              src={IMAGES.farmField}
+              alt={t.imgFarmField}
+              width={800}
+              height={500}
+              aspectClass="aspect-[16/10]"
+              roundedClass="rounded-2xl"
+              fallbackIcon={ClipboardList}
+              fallbackLabel={tab === 'active' ? t.crEmptyActiveTitle : t.crEmptyPastTitle}
+            />
+          </div>
           <h2 className="font-display text-[22px] font-black text-[#17201A]">
             {tab === 'active' ? t.crEmptyActiveTitle : t.crEmptyPastTitle}
           </h2>

@@ -31,6 +31,8 @@ import {
   type ScanStatusCategory,
   type StoredScanRecord,
 } from '../lib/scanStorage';
+import { IMAGES } from '../lib/constants';
+import { AppPhoto } from './AppPhoto';
 import { ConfirmDialog } from './ConfirmDialog';
 
 interface ScanHistoryScreenProps {
@@ -346,18 +348,18 @@ export function ScanHistoryScreen({
           className="w-full text-left flex items-start gap-4 cursor-pointer group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#14532D] rounded-2xl"
           aria-label={`${t.histOpenResult}: ${rec.crop} — ${rec.problem}`}
         >
-          {rec.photoUrl ? (
-            <img
-              src={rec.photoUrl}
+          <div className="w-20 sm:w-24 shrink-0">
+            <AppPhoto
+              src={rec.photoUrl || IMAGES.sampleMaize}
               alt={rec.crop}
-              referrerPolicy="no-referrer"
-              className="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl object-cover border border-[#E2E7DF] shrink-0"
+              width={400}
+              height={400}
+              aspectClass="aspect-square"
+              roundedClass="rounded-2xl"
+              fallbackIcon={Leaf}
+              compactFallback
             />
-          ) : (
-            <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl bg-[#ECEFE9] border border-[#E2E7DF] flex items-center justify-center shrink-0">
-              <Leaf className="h-8 w-8 text-[#4D7C0F]" strokeWidth={1.6} aria-hidden="true" />
-            </div>
-          )}
+          </div>
 
           <div className="flex-1 min-w-0 space-y-1.5">
             <div className="flex flex-wrap items-center gap-2">
@@ -680,11 +682,20 @@ export function ScanHistoryScreen({
 
       {/* Empty state */}
       {records.length === 0 ? (
-        <section className="rounded-3xl bg-white border border-[#E2E7DF] p-6 sm:p-8 text-center space-y-5">
-          <div className="mx-auto w-14 h-14 rounded-2xl bg-[#F0F9E4] flex items-center justify-center">
-            <Leaf className="h-8 w-8 text-[#4D7C0F]" strokeWidth={1.6} aria-hidden="true" />
+        <section className="rounded-2xl bg-white border border-[#E2E7DF] overflow-hidden shadow-sm text-center space-y-5 pb-7">
+          <div className="mx-auto max-w-md pt-6 px-6">
+            <AppPhoto
+              src={IMAGES.farmField}
+              alt={t.imgFarmField}
+              width={800}
+              height={500}
+              aspectClass="aspect-[16/10]"
+              roundedClass="rounded-2xl"
+              fallbackIcon={Leaf}
+              fallbackLabel={t.histEmptyTitle}
+            />
           </div>
-          <p className="font-display text-[24px] font-bold text-[#17201A]">
+          <p className="font-display text-[24px] font-bold text-[#17201A] px-6">
             {t.histEmptyTitle}
           </p>
           <div>

@@ -91,6 +91,71 @@ export const COMMON_CROPS: string[] = [
 ];
 
 export const IMAGES = {
-  welcomeFarm: '/src/assets/images/bee_welcome_farm_1797756460708.jpg',
-  marketProduce: '/src/assets/images/bee_market_produce_1797756462664.jpg',
+  welcomeFarm: '/images/hero-farmer.jpg',
+  marketProduce: '/images/market-produce.jpg',
+  scanCrop: '/images/scan-crop.jpg',
+  mixQuantity: '/images/mix-quantity.jpg',
+  farmField: '/images/farm-field.jpg',
+  cropRecord: '/images/crop-record.jpg',
+  cropMaize: '/images/crop-maize.jpg',
+  cropTubers: '/images/crop-tubers.jpg',
+  sampleMaize: '/images/sample-maize.jpg',
+  sampleTomato: '/images/sample-tomato.jpg',
+  sampleCocoa: '/images/sample-cocoa.jpg',
 };
+
+export const PUBLIC_IMAGE_FILES: string[] = [
+  '/images/hero-farmer.jpg',
+  '/images/market-produce.jpg',
+  '/images/scan-crop.jpg',
+  '/images/mix-quantity.jpg',
+  '/images/farm-field.jpg',
+  '/images/crop-record.jpg',
+  '/images/crop-maize.jpg',
+  '/images/crop-tubers.jpg',
+  '/images/sample-maize.jpg',
+  '/images/sample-tomato.jpg',
+  '/images/sample-cocoa.jpg',
+];
+
+export const FEATURE_PHOTOS: Record<string, string> = {
+  scan: IMAGES.scanCrop,
+  mix: IMAGES.mixQuantity,
+  sell: IMAGES.marketProduce,
+  history: IMAGES.sampleMaize,
+  crop_record: IMAGES.cropRecord,
+  farm_records: IMAGES.farmField,
+  voice: IMAGES.welcomeFarm,
+  codex: IMAGES.sampleTomato,
+  farm_map: IMAGES.farmField,
+  browse_harvests: IMAGES.marketProduce,
+  post_buy_request: IMAGES.cropRecord,
+  my_buy_requests: IMAGES.cropMaize,
+  my_orders: IMAGES.cropTubers,
+  profile: IMAGES.welcomeFarm,
+};
+
+export const CROP_PHOTOS: Record<string, string> = {
+  auto: IMAGES.marketProduce,
+  maize: IMAGES.cropMaize,
+  cassava: IMAGES.cropTubers,
+  tomato: IMAGES.sampleTomato,
+  pepper: IMAGES.cropRecord,
+  yam: IMAGES.cropTubers,
+  rice: IMAGES.cropMaize,
+  cocoa: IMAGES.sampleCocoa,
+  plantain: IMAGES.farmField,
+  other: IMAGES.marketProduce,
+};
+
+export const CATEGORY_PHOTOS: Record<string, string> = {
+  grains: IMAGES.cropMaize,
+  tubers: IMAGES.cropTubers,
+  vegetables: IMAGES.cropRecord,
+  fruits: IMAGES.marketProduce,
+  legumes: IMAGES.marketProduce,
+  cash_crops: IMAGES.sampleCocoa,
+  spices_herbs: IMAGES.sampleTomato,
+  other: IMAGES.farmField,
+};
+

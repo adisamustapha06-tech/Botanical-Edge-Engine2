@@ -10,6 +10,7 @@ import {
   type UserProfile,
 } from '../lib/accountService';
 import { formatMessage, type Translations } from '../lib/i18n';
+import { AppPhoto } from './AppPhoto';
 import { ConfirmDialog } from './ConfirmDialog';
 import { GuestBanner } from './GuestBanner';
 
@@ -41,7 +42,6 @@ export function FarmerHomeScreen({
 }: FarmerHomeScreenProps) {
   const [showForm, setShowForm] = useState(defaultOpenForm);
   const [filter, setFilter] = useState<'all' | FarmRecordStatus>('all');
-  const [bannerImgFailed, setBannerImgFailed] = useState(false);
 
   // Add record state
   const [crop, setCrop] = useState('');
@@ -178,20 +178,17 @@ export function FarmerHomeScreen({
           </div>
         </div>
 
-        <div className="md:col-span-5 relative min-h-[150px] bg-[#ECEFE9]">
-          {!bannerImgFailed ? (
-            <img
-              src={IMAGES.marketProduce}
-              alt="Fresh harvested maize, tomatoes, yams, soybeans, and peppers"
-              referrerPolicy="no-referrer"
-              onError={() => setBannerImgFailed(true)}
-              className="w-full h-full object-cover md:absolute md:inset-0"
-            />
-          ) : (
-            <div className="w-full h-full bg-gradient-to-br from-[#14532D] to-[#1D6B3B] flex items-center justify-center p-6">
-              <Sprout className="h-10 w-10 text-white/90" aria-hidden="true" />
-            </div>
-          )}
+        <div className="md:col-span-5 relative min-h-[180px] bg-[#EEF6EC]">
+          <AppPhoto
+            src={IMAGES.marketProduce}
+            alt={t.imgMarketProduce}
+            width={900}
+            height={502}
+            aspectClass="h-full w-full min-h-[180px]"
+            roundedClass="rounded-none"
+            fallbackIcon={Sprout}
+            fallbackLabel={t.farmerHomeTitle}
+          />
         </div>
       </section>
 
@@ -396,8 +393,20 @@ export function FarmerHomeScreen({
         </div>
 
         {filteredRecords.length === 0 ? (
-          <div className="rounded-3xl bg-white border border-[#E2E7DF] p-8 text-center">
-            <h3 className="font-display text-lg font-bold text-[#17201A]">
+          <div className="rounded-2xl bg-white border border-[#E2E7DF] p-6 sm:p-8 text-center space-y-4">
+            <div className="mx-auto max-w-sm">
+              <AppPhoto
+                src={IMAGES.farmField}
+                alt={t.imgFarmField}
+                width={800}
+                height={500}
+                aspectClass="aspect-[16/10]"
+                roundedClass="rounded-2xl"
+                fallbackIcon={Sprout}
+                fallbackLabel={t.farmerEmptyTitle}
+              />
+            </div>
+            <h3 className="font-display text-xl font-bold text-[#17201A]">
               {t.farmerEmptyTitle}
             </h3>
             <p className="mt-1.5 text-sm text-[#4C5950] max-w-md mx-auto">

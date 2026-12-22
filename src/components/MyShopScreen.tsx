@@ -21,11 +21,17 @@ import {
   X,
 } from 'lucide-react';
 import type { UserProfile } from '../lib/accountService';
-import { NIGERIAN_STATES, type Language } from '../lib/constants';
+import {
+  CATEGORY_PHOTOS,
+  IMAGES,
+  NIGERIAN_STATES,
+  type Language,
+} from '../lib/constants';
 import type { HarvestHandoverPayload } from '../lib/cropRecordConfig';
 import type { Translations } from '../lib/i18n';
 import {
   MAX_PRODUCT_PHOTO_BYTES,
+  PRODUCT_CATEGORIES,
   compressShopPhoto,
   deleteProduct,
   deleteSampleMarketplaceData,
@@ -56,6 +62,7 @@ import {
   type FarmerMarketPrice,
 } from '../lib/priceGuide';
 import { STORAGE_TIPS, STORAGE_TIPS_DRAFT_NOTICE } from '../lib/storageTips';
+import { AppPhoto } from './AppPhoto';
 import { ConfirmDialog } from './ConfirmDialog';
 import { ShopOrdersTab } from './ShopOrdersTab';
 import { ShopProductForm } from './ShopProductForm';
@@ -107,6 +114,7 @@ export function MyShopScreen({
   const [editingProduct, setEditingProduct] = useState<ShopProduct | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<ShopProduct | null>(null);
   const [previewOpen, setPreviewOpen] = useState(false);
+  const [categoryFilter, setCategoryFilter] = useState<ProductCategory | 'all'>('all');
 
   // Add market price form
   const [mpCrop, setMpCrop] = useState('');
@@ -274,6 +282,31 @@ export function MyShopScreen({
     (p) => p.availability === 'available' || p.availability === 'coming_soon',
   );
 
+  const visibleProducts =
+    categoryFilter === 'all'
+      ? products
+      : products.filter((p) => p.category === categoryFilter);
+
+  const categoryAlt = (cat: ProductCategory): string => {
+    switch (cat) {
+      case 'grains':
+        return t.imgCropMaize;
+      case 'tubers':
+        return t.imgCropTubers;
+      case 'vegetables':
+        return t.imgCropRecord;
+      case 'fruits':
+      case 'legumes':
+        return t.imgMarketProduce;
+      case 'cash_crops':
+        return t.imgSampleCocoa;
+      case 'spices_herbs':
+        return t.imgSampleTomato;
+      case 'other':
+        return t.imgFarmField;
+    }
+  };
+
   return (
     <div className="space-y-6 pb-8">
       {/* Header */}
@@ -423,39 +456,120 @@ export function MyShopScreen({
             />
           )}
 
-          {products.length === 0 && !showForm ? (
-            <div className="rounded-2xl border border-[#DCE3D8] bg-white p-6 text-center space-y-4">
-              <p className="text-[18px] text-[#4C5950]">{t.shNoProducts}</p>
-              <button
-                type="button"
-                onClick={handleLoadSample}
-                className="min-h-[52px] rounded-xl border border-[#C9D2C5] bg-[#F5F6F4] px-5 text-[18px] font-bold text-[#14532D] cursor-pointer"
+          {/* Marketplace Categories: 8 photo cards with name on deep green strip */}
+          <section aria-labelledby="shop-categories-heading" className="space-y-3">
+            <div className="flex items-center justify-between gap-2">
+              <h2
+                id="shop-categories-heading"
+                className="font-display text-[22px] font-black text-[#17201A]"
               >
-                {t.shAddSample}
-              </button>
+                {t.shCategoriesTitle}
+              </h2>
+              {categoryFilter !== 'all' && (
+                <button
+                  type="button"
+                  onClick={() => setCategoryFilter('all')}
+                  className="min-h-[44px] rounded-xl border border-[#C9D2C5] bg-white px-4 text-base font-bold text-[#14532D] hover:bg-[#E8F1EC] cursor-pointer"
+                >
+                  {t.shAllCategories}
+                </button>
+              )}
+            </div>
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+              {PRODUCT_CATEGORIES.map((cat) => {
+                const label = categoryLabel(cat);
+                const active = categoryFilter === cat;
+                return (
+                  <button
+                    key={cat}
+                    type="button"
+                    aria-pressed={active}
+                    onClick={() => setCategoryFilter(active ? 'all' : cat)}
+                    className={`text-left rounded-2xl overflow-hidden border-2 transition-all cursor-pointer shadow-sm ${
+                      active
+                        ? 'border-[#84CC16] ring-2 ring-[#84CC16]/40'
+                        : 'border-[#E2E7DF] hover:border-[#14532D]'
+                    }`}
+                  >
+                    <AppPhoto
+                      src={CATEGORY_PHOTOS[cat] || IMAGES.marketProduce}
+                      alt={categoryAlt(cat)}
+                      width={640}
+                      height={400}
+                      aspectClass="aspect-[16/10]"
+                      roundedClass="rounded-none"
+                      fallbackIcon={ShoppingBag}
+                      fallbackLabel={label}
+                    />
+                    <div
+                      className={`px-3 py-2 text-center ${
+                        active ? 'bg-[#0F3F22]' : 'bg-[#14532D]'
+                      }`}
+                    >
+                      <span className="font-display text-base font-bold text-white leading-tight block truncate">
+                        {label}
+                      </span>
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+          </section>
+
+          {visibleProducts.length === 0 && !showForm ? (
+            <div className="rounded-2xl border border-[#DCE3D8] bg-white overflow-hidden shadow-sm">
+              <div className="max-w-md mx-auto pt-6 px-6">
+                <AppPhoto
+                  src={IMAGES.farmField}
+                  alt={t.imgFarmField}
+                  width={800}
+                  height={500}
+                  aspectClass="aspect-[16/10]"
+                  roundedClass="rounded-2xl"
+                  fallbackIcon={ShoppingBag}
+                  fallbackLabel={t.shTabProducts}
+                />
+              </div>
+              <div className="p-6 text-center space-y-4">
+                <p className="text-[18px] text-[#4C5950]">{t.shNoProducts}</p>
+                {categoryFilter !== 'all' ? (
+                  <button
+                    type="button"
+                    onClick={() => setCategoryFilter('all')}
+                    className="min-h-[52px] rounded-xl border border-[#14532D] bg-white px-5 text-[18px] font-bold text-[#14532D] cursor-pointer"
+                  >
+                    {t.shAllCategories}
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={handleLoadSample}
+                    className="min-h-[52px] rounded-xl border border-[#C9D2C5] bg-[#F5F6F4] px-5 text-[18px] font-bold text-[#14532D] cursor-pointer"
+                  >
+                    {t.shAddSample}
+                  </button>
+                )}
+              </div>
             </div>
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              {products.map((product) => {
+              {visibleProducts.map((product) => {
                 const spoken = `${product.name}. ${categoryLabel(product.category)}. ${product.quantityAvailable} ${unitLabel(product.unit)}. ${formatNaira(product.pricePerUnitNaira)}. ${t.shGradeLabel} ${product.grade}. ${t.shHarvestDateLabel}: ${product.harvestDate}.`;
                 return (
                   <article
                     key={product.id}
-                    className="rounded-2xl border border-[#DCE3D8] bg-white overflow-hidden flex flex-col"
+                    className="rounded-2xl border border-[#DCE3D8] bg-white overflow-hidden flex flex-col shadow-sm"
                   >
-                    {product.photos[0] ? (
-                      <div className="aspect-[16/9] bg-[#F5F6F4] overflow-hidden">
-                        <img
-                          src={product.photos[0]}
-                          alt={product.name}
-                          className="h-full w-full object-cover"
-                        />
-                      </div>
-                    ) : (
-                      <div className="h-24 bg-[#F5F6F4] flex items-center justify-center border-b border-[#ECEFE9]">
-                        <ShoppingBag className="h-9 w-9 text-[#84CC16]" aria-hidden="true" />
-                      </div>
-                    )}
+                    <AppPhoto
+                      src={product.photos[0] || CATEGORY_PHOTOS[product.category] || IMAGES.marketProduce}
+                      alt={product.name}
+                      width={800}
+                      height={500}
+                      aspectClass="aspect-[16/10]"
+                      roundedClass="rounded-none"
+                      fallbackIcon={ShoppingBag}
+                      fallbackLabel={product.name}
+                    />
 
                     <div className="p-5 flex-1 flex flex-col gap-3">
                       <div className="flex items-start justify-between gap-2">
@@ -600,18 +714,20 @@ export function MyShopScreen({
                 </button>
               </div>
 
+              <div className="overflow-hidden rounded-2xl border border-[#DCE3D8]">
+                <AppPhoto
+                  src={shopProfile.photoUrl || IMAGES.farmField}
+                  alt={shopProfile.shopName}
+                  width={800}
+                  height={400}
+                  aspectClass="aspect-[16/7]"
+                  roundedClass="rounded-none"
+                  fallbackIcon={Store}
+                  fallbackLabel={shopProfile.shopName}
+                />
+              </div>
+
               <div className="flex flex-col sm:flex-row gap-4 items-start">
-                {shopProfile.photoUrl ? (
-                  <img
-                    src={shopProfile.photoUrl}
-                    alt={shopProfile.shopName}
-                    className="h-24 w-24 rounded-2xl object-cover border border-[#DCE3D8]"
-                  />
-                ) : (
-                  <div className="h-24 w-24 rounded-2xl bg-[#EEF6EC] border border-[#BBD4BF] flex items-center justify-center shrink-0">
-                    <Store className="h-10 w-10 text-[#14532D]" aria-hidden="true" />
-                  </div>
-                )}
                 <div className="space-y-1.5">
                   <h2 className="font-display text-3xl font-extrabold text-[#17201A]">
                     {shopProfile.shopName}

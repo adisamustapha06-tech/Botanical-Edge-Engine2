@@ -8,7 +8,7 @@
  * STRICT RULE: Never cache /api/scan or /api/ask responses.
  */
 
-const APP_VERSION = '2026-12-22-v1';
+const APP_VERSION = '2026-12-22-v2';
 const CACHE_NAME = `bee-shell-${APP_VERSION}`;
 const FONTS_CACHE = 'bee-fonts-v1';
 
@@ -21,6 +21,17 @@ const APP_SHELL_URLS = [
   '/pwa-512x512.png',
   '/pwa-maskable-512x512.png',
   '/apple-touch-icon.png',
+  '/images/hero-farmer.jpg',
+  '/images/market-produce.jpg',
+  '/images/scan-crop.jpg',
+  '/images/mix-quantity.jpg',
+  '/images/farm-field.jpg',
+  '/images/crop-record.jpg',
+  '/images/crop-maize.jpg',
+  '/images/crop-tubers.jpg',
+  '/images/sample-maize.jpg',
+  '/images/sample-tomato.jpg',
+  '/images/sample-cocoa.jpg',
 ];
 
 function isNeverCachedApi(pathname) {

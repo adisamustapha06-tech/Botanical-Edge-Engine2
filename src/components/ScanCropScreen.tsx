@@ -12,7 +12,7 @@ import {
   X,
 } from 'lucide-react';
 import type { UserProfile } from '../lib/accountService';
-import type { Language } from '../lib/constants';
+import { CROP_PHOTOS, IMAGES, type Language } from '../lib/constants';
 import {
   CROP_OPTIONS,
   SAMPLE_LEAVES,
@@ -32,6 +32,7 @@ import {
 } from '../lib/scanStorage';
 import { canScan, getScanUsage, recordScan, type ScanUsage } from '../lib/scanUsage';
 import { formatMessage, type Translations } from '../lib/i18n';
+import { AppPhoto } from './AppPhoto';
 import { ScanResultScreen, type AttachedScanPayload } from './ScanResultScreen';
 
 interface ScanCropScreenProps {
@@ -578,25 +579,70 @@ export function ScanCropScreen({
         </section>
       )}
 
-      {/* 3. Settings Card */}
-      <section className="rounded-3xl bg-white border border-[#E2E7DF] p-5 grid grid-cols-1 sm:grid-cols-2 gap-4">
-        <div className="space-y-1.5">
-          <label htmlFor="scan-crop-select" className="block text-[18px] font-bold text-[#17201A]">
-            {t.scanCropLabel}
-          </label>
-          <select
-            id="scan-crop-select"
-            value={crop}
-            disabled={loading}
-            onChange={(e) => setCrop(e.target.value as CropOption)}
-            className="w-full min-h-[52px] rounded-xl border border-[#C9D2C5] bg-white px-4 text-[18px] text-[#17201A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#14532D] disabled:bg-[#ECEFE9]"
+      {/* 3. Settings Card: visual crop photo picker + sector input */}
+      <section className="rounded-2xl bg-white border border-[#E2E7DF] p-5 space-y-5">
+        <div className="space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <label htmlFor="scan-crop-select" className="block text-[18px] font-bold text-[#17201A]">
+              {t.scanCropLabel}
+            </label>
+            <select
+              id="scan-crop-select"
+              value={crop}
+              disabled={loading}
+              onChange={(e) => setCrop(e.target.value as CropOption)}
+              className="min-h-[44px] rounded-xl border border-[#C9D2C5] bg-white px-3 text-base font-semibold text-[#17201A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#14532D] disabled:bg-[#ECEFE9]"
+            >
+              {CROP_OPTIONS.map((opt) => (
+                <option key={opt} value={opt}>
+                  {cropLabel(opt)}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div
+            role="radiogroup"
+            aria-label={t.scanCropLabel}
+            className="grid grid-cols-3 sm:grid-cols-5 gap-2.5"
           >
-            {CROP_OPTIONS.map((opt) => (
-              <option key={opt} value={opt}>
-                {cropLabel(opt)}
-              </option>
-            ))}
-          </select>
+            {CROP_OPTIONS.map((opt) => {
+              const active = crop === opt;
+              return (
+                <button
+                  key={opt}
+                  type="button"
+                  role="radio"
+                  aria-checked={active}
+                  disabled={loading}
+                  onClick={() => setCrop(opt)}
+                  className={`rounded-2xl border-2 bg-white overflow-hidden text-center transition-all cursor-pointer disabled:opacity-50 ${
+                    active
+                      ? 'border-[#14532D] bg-[#F0F9E4] shadow-sm'
+                      : 'border-[#E2E7DF] hover:border-[#84CC16]'
+                  }`}
+                >
+                  <AppPhoto
+                    src={CROP_PHOTOS[opt] || IMAGES.marketProduce}
+                    alt=""
+                    width={560}
+                    height={560}
+                    aspectClass="aspect-square"
+                    roundedClass="rounded-none"
+                    fallbackIcon={Leaf}
+                    compactFallback
+                  />
+                  <span
+                    className={`block px-1.5 py-2 text-sm font-bold leading-tight truncate ${
+                      active ? 'text-[#14532D]' : 'text-[#17201A]'
+                    }`}
+                  >
+                    {cropLabel(opt)}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
         </div>
 
         <div className="space-y-1.5">
@@ -615,10 +661,10 @@ export function ScanCropScreen({
         </div>
       </section>
 
-      {/* 4. Photo Area (compact ~240px) */}
-      <section className="relative h-[240px] rounded-3xl bg-white border border-[#E2E7DF] overflow-hidden flex items-center justify-center">
+      {/* 4. Photo Area */}
+      <section className="relative rounded-2xl bg-white border border-[#E2E7DF] overflow-hidden shadow-sm">
         {photo ? (
-          <>
+          <div className="relative h-[240px] w-full">
             <img
               src={photo.dataUrl}
               alt={activeSample ? cropLabel(activeSample.crop) : t.scanCropLabel}
@@ -630,11 +676,24 @@ export function ScanCropScreen({
                 {t.demoSampleLabel}
               </span>
             )}
-          </>
+          </div>
         ) : (
-          <div className="flex flex-col items-center justify-center gap-3 px-6 text-center text-[#4C5950]">
-            <Leaf className="h-12 w-12 text-[#4D7C0F]" strokeWidth={1.5} aria-hidden="true" />
-            <p className="text-[18px] font-medium">{t.scanPhotoPlaceholder}</p>
+          <div className="flex flex-col sm:flex-row items-center gap-4 p-4 sm:p-5">
+            <div className="w-full sm:w-48 shrink-0">
+              <AppPhoto
+                src={IMAGES.scanCrop}
+                alt={t.imgScanCrop}
+                width={800}
+                height={597}
+                aspectClass="aspect-[4/3]"
+                roundedClass="rounded-2xl"
+                fallbackIcon={Leaf}
+                fallbackLabel={t.scanCropLabel}
+              />
+            </div>
+            <p className="text-[18px] font-medium text-[#4C5950] text-center sm:text-left leading-relaxed">
+              {t.scanPhotoPlaceholder}
+            </p>
           </div>
         )}
       </section>
@@ -827,12 +886,16 @@ export function ScanCropScreen({
                     : 'border-[#E2E7DF] hover:border-[#14532D]'
                 }`}
               >
-                <div className="relative h-28 bg-[#ECEFE9]">
-                  <img
+                <div className="relative">
+                  <AppPhoto
                     src={sample.imageUrl}
                     alt={`${title} — ${sub}`}
-                    referrerPolicy="no-referrer"
-                    className="w-full h-full object-cover object-center"
+                    width={800}
+                    height={597}
+                    aspectClass="aspect-[16/10]"
+                    roundedClass="rounded-none"
+                    fallbackIcon={Leaf}
+                    fallbackLabel={title}
                   />
                   <span className="absolute top-2 left-2 rounded-lg bg-[#17201A]/90 px-2.5 py-1 text-xs font-black text-[#A3E635]">
                     {t.demoSampleLabel}

@@ -9,7 +9,6 @@ import {
   Clock,
   FlaskConical,
   FolderKanban,
-  ImageIcon,
   Lock,
   Map as MapIcon,
   Mic,
@@ -29,7 +28,12 @@ import type {
   FarmRecord,
   UserProfile,
 } from '../lib/accountService';
-import type { Language } from '../lib/constants';
+import {
+  CROP_PHOTOS,
+  FEATURE_PHOTOS,
+  IMAGES,
+  type Language,
+} from '../lib/constants';
 import {
   getGreetingText,
   type FeatureKey,
@@ -38,6 +42,7 @@ import {
 import { formatMessage, type Translations } from '../lib/i18n';
 import { getScanUsage } from '../lib/scanUsage';
 import { canAccessFeature, canView, type TeamSession } from '../lib/teamService';
+import { AppPhoto } from './AppPhoto';
 import { LanguageSwitch } from './LanguageSwitch';
 
 interface HomePageProps {
@@ -66,6 +71,9 @@ interface CardDef {
   title: string;
   desc: string;
   icon: typeof Camera;
+  photo: string;
+  photoAlt: string;
+  photoPos?: string;
   primary?: boolean;
   isPro?: boolean;
 }
@@ -93,14 +101,12 @@ export function HomePage({
   const [greeting, setGreeting] = useState(() => getGreetingText(t));
   const cropsTrackRef = useRef<HTMLDivElement | null>(null);
 
-  // Refresh greeting when page opens or language changes
   useEffect(() => {
     setGreeting(getGreetingText(t));
   }, [t]);
 
   const isBuyer = user.role === 'buyer';
   const scanUsage = getScanUsage(user.id, user.farmer.farmsForFamily);
-  // Keep scanRefreshTick referenced cleanly so React refreshes quota after real scans
   void scanRefreshTick;
   const scansLeftDisplay = t.scansLeftValue.replace(
     /150(.*?)150/,
@@ -120,6 +126,8 @@ export function HomePage({
       title: t.featScanTitle,
       desc: t.featScanDesc,
       icon: Camera,
+      photo: FEATURE_PHOTOS.scan,
+      photoAlt: t.imgScanCrop,
       primary: true,
     },
     {
@@ -127,12 +135,16 @@ export function HomePage({
       title: t.featMixTitle,
       desc: t.featMixDesc,
       icon: FlaskConical,
+      photo: FEATURE_PHOTOS.mix,
+      photoAlt: t.imgMixQuantity,
     },
     {
       key: 'sell',
       title: t.featSellTitle,
       desc: t.featSellDesc,
       icon: ShoppingBasket,
+      photo: FEATURE_PHOTOS.sell,
+      photoAlt: t.imgMarketProduce,
     },
   ];
   const farmerPrimaryCards = allFarmerPrimary.filter((c) => shortcutSet.has(c.key));
@@ -143,36 +155,49 @@ export function HomePage({
       title: t.featHistoryTitle,
       desc: t.featHistoryDesc,
       icon: Clock,
+      photo: FEATURE_PHOTOS.history,
+      photoAlt: t.imgSampleMaize,
     },
     {
       key: 'crop_record',
       title: t.featCropRecTitle,
       desc: t.featCropRecDesc,
       icon: Sprout,
+      photo: FEATURE_PHOTOS.crop_record,
+      photoAlt: t.imgCropRecord,
     },
     {
       key: 'farm_records',
       title: t.featFarmRecTitle,
       desc: t.featFarmRecDesc,
       icon: FolderKanban,
+      photo: FEATURE_PHOTOS.farm_records,
+      photoAlt: t.imgFarmField,
     },
     {
       key: 'voice',
       title: t.featVoiceTitle,
       desc: t.featVoiceDesc,
       icon: Mic,
+      photo: FEATURE_PHOTOS.voice,
+      photoAlt: t.imgHeroFarmer,
+      photoPos: 'object-[center_36%]',
     },
     {
       key: 'codex',
       title: t.featCodexTitle,
       desc: t.featCodexDesc,
       icon: BookOpen,
+      photo: FEATURE_PHOTOS.codex,
+      photoAlt: t.imgSampleTomato,
     },
     {
       key: 'farm_map',
       title: t.featMapTitle,
       desc: t.featMapDesc,
       icon: MapIcon,
+      photo: FEATURE_PHOTOS.farm_map,
+      photoAlt: t.imgFarmField,
       isPro: true,
     },
   ];
@@ -184,6 +209,8 @@ export function HomePage({
       title: t.buyerBrowseTitle,
       desc: t.buyerBrowseDesc,
       icon: Search,
+      photo: FEATURE_PHOTOS.browse_harvests,
+      photoAlt: t.imgMarketProduce,
       primary: true,
     },
     {
@@ -191,41 +218,50 @@ export function HomePage({
       title: t.buyerPostTitle,
       desc: t.buyerPostDesc,
       icon: PlusCircle,
+      photo: FEATURE_PHOTOS.post_buy_request,
+      photoAlt: t.imgCropRecord,
     },
     {
       key: 'my_buy_requests',
       title: t.buyerRequestsTitle,
       desc: t.buyerRequestsDesc,
       icon: ClipboardList,
+      photo: FEATURE_PHOTOS.my_buy_requests,
+      photoAlt: t.imgCropMaize,
     },
     {
       key: 'my_orders',
       title: t.buyerOrdersTitle,
       desc: t.buyerOrdersDesc,
       icon: PackageCheck,
+      photo: FEATURE_PHOTOS.my_orders,
+      photoAlt: t.imgCropTubers,
     },
     {
       key: 'profile',
       title: t.profileTitle,
       desc: t.buyerProfileDesc,
       icon: UserCircle,
+      photo: FEATURE_PHOTOS.profile,
+      photoAlt: t.imgHeroFarmer,
+      photoPos: 'object-[center_36%]',
     },
   ];
   const buyerCards = allBuyerCards.filter((c) => shortcutSet.has(c.key));
 
   const cropsList = [
-    { key: 'maize', label: t.cropMaize },
-    { key: 'cassava', label: t.cropCassava },
-    { key: 'tomato', label: t.cropTomato },
-    { key: 'pepper', label: t.cropPepper },
-    { key: 'yam', label: t.cropYam },
-    { key: 'rice', label: t.cropRice },
+    { key: 'maize', label: t.cropMaize, photo: CROP_PHOTOS.maize, alt: t.imgCropMaize },
+    { key: 'cassava', label: t.cropCassava, photo: CROP_PHOTOS.cassava, alt: t.imgCropTubers },
+    { key: 'tomato', label: t.cropTomato, photo: CROP_PHOTOS.tomato, alt: t.imgSampleTomato },
+    { key: 'pepper', label: t.cropPepper, photo: CROP_PHOTOS.pepper, alt: t.imgCropRecord },
+    { key: 'yam', label: t.cropYam, photo: CROP_PHOTOS.yam, alt: t.imgCropTubers },
+    { key: 'rice', label: t.cropRice, photo: CROP_PHOTOS.rice, alt: t.imgCropMaize },
   ];
 
   const howSteps = [
-    { num: '1', label: t.step1Label, desc: t.howStep1Desc, icon: ScanLine },
-    { num: '2', label: t.step2Label, desc: t.howStep2Desc, icon: FlaskConical },
-    { num: '3', label: t.step3Label, desc: t.howStep3Desc, icon: ShoppingBasket },
+    { num: '1', label: t.step1Label, desc: t.howStep1Desc, icon: ScanLine, photo: IMAGES.scanCrop, alt: t.imgStepPhoto },
+    { num: '2', label: t.step2Label, desc: t.howStep2Desc, icon: FlaskConical, photo: IMAGES.mixQuantity, alt: t.imgStepAnswer },
+    { num: '3', label: t.step3Label, desc: t.howStep3Desc, icon: ShoppingBasket, photo: IMAGES.marketProduce, alt: t.imgStepSell },
   ];
 
   const benefits = [t.whyPoint1, t.whyPoint2, t.whyPoint3];
@@ -242,6 +278,65 @@ export function HomePage({
       return;
     }
     onOpenFeature(key);
+  };
+
+  const renderFeatureTile = (card: CardDef, compactOnMobile = false) => {
+    const isPrimary = Boolean(card.primary);
+    return (
+      <button
+        key={card.key}
+        type="button"
+        onClick={() => handleCardPress(card.key)}
+        className={`text-left rounded-2xl overflow-hidden flex flex-col transition-all active:scale-[0.99] cursor-pointer shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#14532D] focus-visible:ring-offset-2 ${
+          isPrimary
+            ? 'bg-[#14532D] text-white hover:bg-[#0F3F22] border border-[#14532D]'
+            : 'bg-white text-[#17201A] hover:border-[#14532D] border border-[#E2E7DF]'
+        }`}
+      >
+        <AppPhoto
+          src={card.photo}
+          alt={card.photoAlt}
+          width={800}
+          height={500}
+          aspectClass="aspect-[16/10]"
+          roundedClass="rounded-none"
+          objectPositionClass={card.photoPos || 'object-center'}
+          fallbackIcon={card.icon}
+          fallbackLabel={card.title}
+          cornerIcon={card.icon}
+          cornerPosition="top-right"
+          cornerTone={isPrimary ? 'dark' : 'light'}
+        />
+        <div
+          className={`flex-1 flex flex-col gap-1.5 ${
+            compactOnMobile ? 'p-3.5 sm:p-5' : 'p-5'
+          }`}
+        >
+          <div className="flex items-start justify-between gap-2">
+            <h3
+              className={`font-display font-bold leading-tight break-words ${
+                compactOnMobile ? 'text-[19px] sm:text-[22px]' : 'text-[22px] sm:text-[24px] font-black'
+              }`}
+            >
+              {card.title}
+            </h3>
+            {card.isPro && (
+              <span className="inline-flex items-center gap-1 rounded-md bg-[#F0F9E4] border border-[#D9EDB8] px-2 py-0.5 text-xs font-black text-[#4D7C0F] shrink-0 mt-0.5">
+                <Lock className="h-3 w-3" aria-hidden="true" />
+                <span>{t.proLabel}</span>
+              </span>
+            )}
+          </div>
+          <p
+            className={`leading-snug break-words ${
+              compactOnMobile ? 'text-[16px] sm:text-[18px]' : 'text-[18px]'
+            } ${isPrimary ? 'text-white/95' : 'text-[#4C5950]'}`}
+          >
+            {card.desc}
+          </p>
+        </div>
+      </button>
+    );
   };
 
   if (teamSession) {
@@ -288,44 +383,24 @@ export function HomePage({
 
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
           {allowedTeamCards.length === 0 ? (
-            <div className="rounded-3xl bg-white border border-[#E2E7DF] p-6 text-[18px] text-[#4C5950]">
-              {t.tmNoAccessBody}
+            <div className="rounded-2xl bg-white border border-[#E2E7DF] p-6 space-y-4 text-center">
+              <div className="mx-auto max-w-sm">
+                <AppPhoto
+                  src={IMAGES.farmField}
+                  alt={t.imgFarmField}
+                  width={800}
+                  height={500}
+                  aspectClass="aspect-[16/10]"
+                  roundedClass="rounded-2xl"
+                  fallbackIcon={Sprout}
+                  fallbackLabel={t.appName}
+                />
+              </div>
+              <p className="text-[18px] text-[#4C5950]">{t.tmNoAccessBody}</p>
             </div>
           ) : (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 lg:gap-5">
-              {allowedTeamCards.map((card) => {
-                const Icon = card.icon;
-                return (
-                  <button
-                    key={card.key}
-                    type="button"
-                    onClick={() => handleCardPress(card.key)}
-                    className={`text-left rounded-3xl p-6 flex flex-col gap-3 transition-all active:scale-[0.99] cursor-pointer ${
-                      card.primary
-                        ? 'bg-[#14532D] text-white hover:bg-[#0F3F22] border border-[#14532D] shadow-sm'
-                        : 'bg-white text-[#17201A] hover:border-[#14532D] border border-[#E2E7DF]'
-                    }`}
-                  >
-                    <div
-                      className={`w-12 h-12 rounded-2xl flex items-center justify-center shrink-0 ${
-                        card.primary ? 'bg-white/15' : 'bg-[#F0F9E4]'
-                      }`}
-                    >
-                      <Icon
-                        className={`h-7 w-7 ${card.primary ? 'text-[#A3E635]' : 'text-[#4D7C0F]'}`}
-                        strokeWidth={1.7}
-                        aria-hidden="true"
-                      />
-                    </div>
-                    <h3 className="font-display text-[22px] sm:text-[24px] font-black leading-snug">
-                      {card.title}
-                    </h3>
-                    <p className={`text-[18px] leading-snug ${card.primary ? 'text-white/95' : 'text-[#4C5950]'}`}>
-                      {card.desc}
-                    </p>
-                  </button>
-                );
-              })}
+              {allowedTeamCards.map((card) => renderFeatureTile(card, false))}
             </div>
           )}
 
@@ -340,15 +415,18 @@ export function HomePage({
                     key={scan.id}
                     type="button"
                     onClick={() => (onOpenSavedScan ? onOpenSavedScan(scan.id) : onOpenFeature('history'))}
-                    className="text-left rounded-2xl bg-white border border-[#E2E7DF] overflow-hidden hover:border-[#14532D] cursor-pointer transition-colors"
+                    className="text-left rounded-2xl bg-white border border-[#E2E7DF] overflow-hidden hover:border-[#14532D] cursor-pointer transition-colors shadow-sm"
                   >
-                    <div className="h-32 bg-[#ECEFE9] flex items-center justify-center">
-                      {scan.photoUrl ? (
-                        <img src={scan.photoUrl} alt={scan.crop} className="w-full h-full object-cover" />
-                      ) : (
-                        <ImageIcon className="h-8 w-8 text-[#4C5950]" aria-hidden="true" />
-                      )}
-                    </div>
+                    <AppPhoto
+                      src={scan.photoUrl || IMAGES.sampleMaize}
+                      alt={scan.crop}
+                      width={640}
+                      height={400}
+                      aspectClass="aspect-[16/10]"
+                      roundedClass="rounded-none"
+                      fallbackIcon={Sprout}
+                      fallbackLabel={scan.crop}
+                    />
                     <div className="p-4 space-y-1">
                       <h3 className="font-display text-[20px] font-bold text-[#17201A]">{scan.crop}</h3>
                       <p className="text-[16px] text-[#4C5950]">{scan.problem}</p>
@@ -375,7 +453,7 @@ export function HomePage({
 
   return (
     <div className="w-full">
-      {/* 1. GREETING: plain text on white background, no image */}
+      {/* 1. GREETING: plain text on white background */}
       <section className="w-full bg-white border-b border-[#E2E7DF]">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 lg:py-10">
           <h1
@@ -404,7 +482,7 @@ export function HomePage({
               <button
                 type="button"
                 onClick={onCreateAccountFromGuest}
-                className="min-h-[56px] rounded-2xl bg-[#14532D] px-6 text-[20px] font-bold text-white hover:bg-[#0F3F22] inline-flex items-center justify-center gap-2.5 cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#14532D]"
+                className="min-h-[56px] rounded-2xl bg-[#14532D] px-6 text-[18px] font-bold text-white hover:bg-[#0F3F22] inline-flex items-center justify-center gap-2.5 cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#14532D]"
               >
                 <UserPlus className="h-5 w-5 shrink-0" aria-hidden="true" />
                 <span>{t.btnCreateAccount}</span>
@@ -414,9 +492,9 @@ export function HomePage({
         </div>
       </section>
 
-      {/* Main stacked sections with even spacing (44-48px mobile, 80px desktop) */}
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-11 pb-11 lg:pt-20 lg:pb-20 space-y-12 lg:space-y-20">
-        {/* 2. FEATURE CHOICE */}
+      {/* Main stacked sections */}
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 pb-12 lg:pt-16 lg:pb-16 space-y-12 lg:space-y-16">
+        {/* 2. FEATURE CHOICE — photo cards (16:10) with small lime icon in corner */}
         <section aria-labelledby="feature-choice-heading" className="space-y-6">
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div>
@@ -441,7 +519,6 @@ export function HomePage({
             </button>
           </div>
 
-          {/* First-time shortcut hint */}
           {showShortcutsHint && (
             <div className="rounded-2xl bg-[#F0F9E4] border border-[#D9EDB8] px-4 py-3.5 flex items-center justify-between gap-3">
               <p className="text-[18px] text-[#17201A] leading-snug">
@@ -460,131 +537,21 @@ export function HomePage({
 
           {!isBuyer ? (
             <div className="space-y-5">
-              {/* First row: three larger cards */}
               {farmerPrimaryCards.length > 0 && (
                 <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 lg:gap-5">
-                  {farmerPrimaryCards.map((card) => {
-                    const Icon = card.icon;
-                    return (
-                      <button
-                        key={card.key}
-                        type="button"
-                        onClick={() => handleCardPress(card.key)}
-                        className={`text-left rounded-3xl p-6 flex flex-col gap-3 transition-all active:scale-[0.99] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#14532D] focus-visible:ring-offset-2 ${
-                          card.primary
-                            ? 'bg-[#14532D] text-white hover:bg-[#0F3F22] border border-[#14532D] shadow-sm'
-                            : 'bg-white text-[#17201A] hover:border-[#14532D] border border-[#E2E7DF]'
-                        }`}
-                      >
-                        <div
-                          className={`w-12 h-12 rounded-2xl flex items-center justify-center shrink-0 ${
-                            card.primary ? 'bg-white/15' : 'bg-[#F0F9E4]'
-                          }`}
-                        >
-                          <Icon
-                            className={`h-7 w-7 ${
-                              card.primary ? 'text-[#A3E635]' : 'text-[#4D7C0F]'
-                            }`}
-                            strokeWidth={1.7}
-                            aria-hidden="true"
-                          />
-                        </div>
-                        <h3 className="font-display text-[22px] sm:text-[24px] font-black leading-snug">
-                          {card.title}
-                        </h3>
-                        <p
-                          className={`text-[18px] leading-snug ${
-                            card.primary ? 'text-white/95' : 'text-[#4C5950]'
-                          }`}
-                        >
-                          {card.desc}
-                        </p>
-                      </button>
-                    );
-                  })}
+                  {farmerPrimaryCards.map((card) => renderFeatureTile(card, false))}
                 </div>
               )}
 
-              {/* Regular cards: 2 columns on phones, 3 columns on large screens */}
               {farmerSecondaryCards.length > 0 && (
                 <div className="grid grid-cols-2 lg:grid-cols-3 gap-3.5 sm:gap-5">
-                  {farmerSecondaryCards.map((card) => {
-                    const Icon = card.icon;
-                    return (
-                      <button
-                        key={card.key}
-                        type="button"
-                        onClick={() => handleCardPress(card.key)}
-                        className="text-left rounded-2xl bg-white border border-[#E2E7DF] hover:border-[#14532D] p-4 sm:p-6 flex flex-col gap-3 transition-all active:scale-[0.99] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#14532D] focus-visible:ring-offset-2"
-                      >
-                        <div className="flex items-start justify-between gap-2 w-full">
-                          <div className="w-11 h-11 rounded-xl bg-[#F0F9E4] flex items-center justify-center shrink-0">
-                            <Icon
-                              className="h-6 w-6 text-[#4D7C0F]"
-                              strokeWidth={1.6}
-                              aria-hidden="true"
-                            />
-                          </div>
-                          {card.isPro && (
-                            <span className="inline-flex items-center gap-1 text-xs font-black text-[#4D7C0F] shrink-0">
-                              <Lock className="h-3.5 w-3.5" aria-hidden="true" />
-                              <span>{t.proLabel}</span>
-                            </span>
-                          )}
-                        </div>
-                        <h3 className="font-display text-[22px] sm:text-[24px] font-bold text-[#17201A] leading-tight break-words">
-                          {card.title}
-                        </h3>
-                        <p className="text-[18px] text-[#4C5950] leading-snug break-words">
-                          {card.desc}
-                        </p>
-                      </button>
-                    );
-                  })}
+                  {farmerSecondaryCards.map((card) => renderFeatureTile(card, true))}
                 </div>
               )}
             </div>
           ) : (
-            <div className="grid grid-cols-2 lg:grid-cols-3 gap-3.5 sm:gap-5">
-              {buyerCards.map((card) => {
-                const Icon = card.icon;
-                return (
-                  <button
-                    key={card.key}
-                    type="button"
-                    onClick={() => handleCardPress(card.key)}
-                    className={`text-left rounded-3xl p-5 sm:p-6 flex flex-col gap-3 transition-all active:scale-[0.99] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#14532D] focus-visible:ring-offset-2 ${
-                      card.primary
-                        ? 'col-span-2 lg:col-span-1 bg-[#14532D] text-white hover:bg-[#0F3F22] border border-[#14532D] shadow-sm'
-                        : 'bg-white text-[#17201A] hover:border-[#14532D] border border-[#E2E7DF]'
-                    }`}
-                  >
-                    <div
-                      className={`w-12 h-12 rounded-2xl flex items-center justify-center shrink-0 ${
-                        card.primary ? 'bg-white/15' : 'bg-[#F0F9E4]'
-                      }`}
-                    >
-                      <Icon
-                        className={`h-6 w-6 ${
-                          card.primary ? 'text-[#A3E635]' : 'text-[#4D7C0F]'
-                        }`}
-                        strokeWidth={1.7}
-                        aria-hidden="true"
-                      />
-                    </div>
-                    <h3 className="font-display text-[22px] sm:text-[24px] font-bold leading-tight break-words">
-                      {card.title}
-                    </h3>
-                    <p
-                      className={`text-[18px] leading-snug break-words ${
-                        card.primary ? 'text-white/95' : 'text-[#4C5950]'
-                      }`}
-                    >
-                      {card.desc}
-                    </p>
-                  </button>
-                );
-              })}
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 lg:gap-5">
+              {buyerCards.map((card) => renderFeatureTile(card, false))}
             </div>
           )}
         </section>
@@ -594,7 +561,7 @@ export function HomePage({
           <h2 id="quick-status-heading" className="sr-only">
             {t.quickStatusTitle}
           </h2>
-          <div className="rounded-3xl bg-white border border-[#E2E7DF] p-5 sm:p-7">
+          <div className="rounded-2xl bg-white border border-[#E2E7DF] p-5 sm:p-7 shadow-sm">
             {!isBuyer ? (
               <div className="grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-[#ECEFE9]">
                 <div className="py-3 sm:py-0 sm:pr-6">
@@ -662,18 +629,32 @@ export function HomePage({
             </h2>
 
             {recentScans.length === 0 ? (
-              <div className="rounded-3xl bg-white border border-[#E2E7DF] p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-5">
-                <p className="text-[18px] text-[#4C5950] leading-relaxed">
-                  {t.noScansYet}
-                </p>
-                <button
-                  type="button"
-                  onClick={() => onOpenFeature('scan')}
-                  className="min-h-[56px] rounded-2xl bg-[#14532D] px-6 text-[20px] font-bold text-white hover:bg-[#0F3F22] inline-flex items-center justify-center gap-2.5 cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#14532D]"
-                >
-                  <Camera className="h-5 w-5 shrink-0 text-[#A3E635]" aria-hidden="true" />
-                  <span>{t.featScanTitle}</span>
-                </button>
+              <div className="rounded-2xl bg-white border border-[#E2E7DF] overflow-hidden shadow-sm grid grid-cols-1 sm:grid-cols-12 items-center">
+                <div className="sm:col-span-4">
+                  <AppPhoto
+                    src={IMAGES.farmField}
+                    alt={t.imgFarmField}
+                    width={800}
+                    height={500}
+                    aspectClass="aspect-[16/10]"
+                    roundedClass="rounded-none"
+                    fallbackIcon={Sprout}
+                    fallbackLabel={t.recentScansTitle}
+                  />
+                </div>
+                <div className="sm:col-span-8 p-5 sm:p-7 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                  <p className="text-[18px] text-[#4C5950] leading-relaxed">
+                    {t.noScansYet}
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => onOpenFeature('scan')}
+                    className="min-h-[56px] rounded-2xl bg-[#14532D] px-6 text-[18px] font-bold text-white hover:bg-[#0F3F22] inline-flex items-center justify-center gap-2.5 cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#14532D]"
+                  >
+                    <Camera className="h-5 w-5 shrink-0 text-[#A3E635]" aria-hidden="true" />
+                    <span>{t.featScanTitle}</span>
+                  </button>
+                </div>
               </div>
             ) : (
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
@@ -686,20 +667,18 @@ export function HomePage({
                         ? onOpenSavedScan(scan.id)
                         : onOpenFeature('history')
                     }
-                    className="text-left rounded-2xl bg-white border border-[#E2E7DF] overflow-hidden hover:border-[#14532D] cursor-pointer transition-colors"
+                    className="text-left rounded-2xl bg-white border border-[#E2E7DF] overflow-hidden hover:border-[#14532D] cursor-pointer transition-colors shadow-sm"
                   >
-                    <div className="h-32 bg-[#ECEFE9] flex items-center justify-center">
-                      {scan.photoUrl ? (
-                        <img
-                          src={scan.photoUrl}
-                          alt={scan.crop}
-                          referrerPolicy="no-referrer"
-                          className="w-full h-full object-cover"
-                        />
-                      ) : (
-                        <ImageIcon className="h-8 w-8 text-[#4C5950]" aria-hidden="true" />
-                      )}
-                    </div>
+                    <AppPhoto
+                      src={scan.photoUrl || IMAGES.sampleMaize}
+                      alt={scan.crop}
+                      width={640}
+                      height={400}
+                      aspectClass="aspect-[16/10]"
+                      roundedClass="rounded-none"
+                      fallbackIcon={Sprout}
+                      fallbackLabel={scan.crop}
+                    />
                     <div className="p-4 space-y-1">
                       <h3 className="font-display text-[22px] font-bold text-[#17201A]">
                         {scan.crop}
@@ -714,7 +693,7 @@ export function HomePage({
           </section>
         )}
 
-        {/* 6. HOW IT WORKS */}
+        {/* 6. HOW IT WORKS — 3 photo steps */}
         <section aria-labelledby="how-it-works-home-heading" className="space-y-6">
           <h2
             id="how-it-works-home-heading"
@@ -723,36 +702,40 @@ export function HomePage({
             {t.howTitle}
           </h2>
           <ol className="grid grid-cols-1 md:grid-cols-3 gap-4 lg:gap-6">
-            {howSteps.map((step) => {
-              const Icon = step.icon;
-              return (
-                <li
-                  key={step.num}
-                  className="rounded-2xl bg-white border border-[#E2E7DF] p-6 space-y-3"
-                >
+            {howSteps.map((step) => (
+              <li
+                key={step.num}
+                className="rounded-2xl bg-white border border-[#E2E7DF] overflow-hidden shadow-sm flex flex-col"
+              >
+                <AppPhoto
+                  src={step.photo}
+                  alt={step.alt}
+                  width={800}
+                  height={500}
+                  aspectClass="aspect-[16/10]"
+                  roundedClass="rounded-none"
+                  fallbackIcon={step.icon}
+                  fallbackLabel={step.label}
+                />
+                <div className="p-5 space-y-2.5">
                   <div className="flex items-center gap-3">
                     <span className="font-display flex h-10 w-10 items-center justify-center rounded-xl bg-[#14532D] text-[#A3E635] text-lg font-black shrink-0 tabular-nums">
                       {step.num}
                     </span>
-                    <Icon
-                      className="h-6 w-6 text-[#4D7C0F] shrink-0"
-                      strokeWidth={1.7}
-                      aria-hidden="true"
-                    />
+                    <h3 className="font-display text-[22px] font-bold text-[#17201A] leading-tight">
+                      {step.label}
+                    </h3>
                   </div>
-                  <h3 className="font-display text-[22px] sm:text-[24px] font-bold text-[#17201A]">
-                    {step.label}
-                  </h3>
                   <p className="text-[18px] text-[#4C5950] leading-snug">
                     {step.desc}
                   </p>
-                </li>
-              );
-            })}
+                </div>
+              </li>
+            ))}
           </ol>
         </section>
 
-        {/* 7. CROPS BEE KNOWS */}
+        {/* 7. CROPS BEE KNOWS — rounded-square crop photos */}
         <section aria-labelledby="crops-know-heading" className="space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
@@ -792,14 +775,20 @@ export function HomePage({
             {cropsList.map((crop) => (
               <div
                 key={crop.key}
-                className="snap-start shrink-0 w-[190px] sm:w-[220px] rounded-2xl bg-white border border-[#E2E7DF] overflow-hidden"
+                className="snap-start shrink-0 w-[160px] sm:w-[190px] rounded-2xl bg-white border border-[#E2E7DF] overflow-hidden shadow-sm"
               >
-                <div className="h-32 bg-[#ECEFE9] border-b border-dashed border-[#C9D2C5] flex flex-col items-center justify-center gap-1.5 text-[#4C5950] px-3 text-center">
-                  <ImageIcon className="h-7 w-7" strokeWidth={1.5} aria-hidden="true" />
-                  <span className="text-xs font-medium">{t.photoPlaceholderLabel}</span>
-                </div>
-                <div className="p-4">
-                  <p className="font-display text-[22px] font-bold text-[#17201A]">
+                <AppPhoto
+                  src={crop.photo}
+                  alt={crop.alt}
+                  width={560}
+                  height={560}
+                  aspectClass="aspect-square"
+                  roundedClass="rounded-none"
+                  fallbackIcon={Sprout}
+                  fallbackLabel={crop.label}
+                />
+                <div className="p-3.5 text-center">
+                  <p className="font-display text-[20px] font-bold text-[#17201A] leading-tight">
                     {crop.label}
                   </p>
                 </div>
@@ -811,7 +800,7 @@ export function HomePage({
         {/* 8. WHY FARMERS USE IT */}
         <section
           aria-labelledby="why-farmers-home-heading"
-          className="rounded-2xl bg-white border border-[#E2E7DF] px-6 py-6 lg:px-8 lg:py-7"
+          className="rounded-2xl bg-white border border-[#E2E7DF] px-6 py-6 lg:px-8 lg:py-7 shadow-sm"
         >
           <h2 id="why-farmers-home-heading" className="sr-only">
             {t.whyTitle}
@@ -832,7 +821,7 @@ export function HomePage({
         </section>
       </div>
 
-      {/* 9. FOOTER: language switch + safety note */}
+      {/* 9. FOOTER */}
       <footer className="w-full bg-white border-t border-[#E2E7DF]">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-5">
           <div className="flex flex-wrap items-center justify-between gap-4">

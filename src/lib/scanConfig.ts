@@ -100,7 +100,7 @@ export const SAMPLE_LEAVES: SampleLeafItem[] = [
   {
     id: 'maize_nitrogen',
     crop: 'maize',
-    imageUrl: '/src/assets/images/sample_maize_nitrogen_1797759175118.jpg',
+    imageUrl: '/images/sample-maize.jpg',
     results: {
       en: {
         crop_identified: 'Maize',
@@ -303,7 +303,7 @@ export const SAMPLE_LEAVES: SampleLeafItem[] = [
   {
     id: 'tomato_blight',
     crop: 'tomato',
-    imageUrl: '/src/assets/images/sample_tomato_blight_1797759174983.jpg',
+    imageUrl: '/images/sample-tomato.jpg',
     results: {
       en: {
         crop_identified: 'Tomato',
@@ -518,7 +518,7 @@ export const SAMPLE_LEAVES: SampleLeafItem[] = [
   {
     id: 'cocoa_healthy',
     crop: 'cocoa',
-    imageUrl: '/src/assets/images/sample_cocoa_healthy_1797759174095.jpg',
+    imageUrl: '/images/sample-cocoa.jpg',
     results: {
       en: {
         crop_identified: 'Cocoa',

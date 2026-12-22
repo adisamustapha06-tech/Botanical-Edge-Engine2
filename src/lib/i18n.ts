@@ -1395,6 +1395,22 @@ export interface Translations {
   prSignOutTitle: string;
   prSignOutBody: string;
   prDone: string;
+  imgHeroFarmer: string;
+  imgScanCrop: string;
+  imgMixQuantity: string;
+  imgMarketProduce: string;
+  imgFarmField: string;
+  imgCropRecord: string;
+  imgCropMaize: string;
+  imgCropTubers: string;
+  imgSampleMaize: string;
+  imgSampleTomato: string;
+  imgSampleCocoa: string;
+  imgStepPhoto: string;
+  imgStepAnswer: string;
+  imgStepSell: string;
+  shCategoriesTitle: string;
+  shAllCategories: string;
 }
 
 const en: Translations = {
@@ -2791,6 +2807,22 @@ const en: Translations = {
   prSignOutTitle: 'Sign out?',
   prSignOutBody: 'Your data stays safe on this phone. You can sign back in with your phone number and PIN.',
   prDone: 'Done',
+  imgHeroFarmer: 'Smiling farmer working rows of maize and cassava at sunrise',
+  imgScanCrop: 'Farmer holding a phone to photograph a green crop leaf',
+  imgMixQuantity: 'Watering can, measuring cup, gloves and scoop on a wooden table',
+  imgMarketProduce: 'Woven baskets of tomatoes, maize, yams, beans and green peppers',
+  imgFarmField: 'Neat green rows of cassava and maize farm plots in morning light',
+  imgCropRecord: 'Farmer writing in a notebook beside tomato and pepper plants',
+  imgCropMaize: 'Fresh golden maize cobs in a woven basket',
+  imgCropTubers: 'Fresh whole yams and cassava tubers on a woven mat',
+  imgSampleMaize: 'Close-up photo of a maize leaf',
+  imgSampleTomato: 'Close-up photo of a tomato leaf',
+  imgSampleCocoa: 'Glossy green cocoa leaves on a tree',
+  imgStepPhoto: 'Taking a photo of a crop leaf with a phone',
+  imgStepAnswer: 'Measuring safe water and input amounts on a table',
+  imgStepSell: 'Fresh harvested crops ready for the market',
+  shCategoriesTitle: 'Shop categories',
+  shAllCategories: 'All',
 };
 
 const yo: Translations = {
@@ -4187,6 +4219,22 @@ const yo: Translations = {
   prSignOutTitle: 'Ṣé o fẹ́ jáde?',
   prSignOutBody: 'Dátà rẹ yóò wà lórí fóònù yìí. O lè padà wọlé pẹ̀lú nọ́mbà fóònù àti PIN rẹ.',
   prDone: 'Ó parí',
+  imgHeroFarmer: 'Àgbẹ̀ tó ń rẹ́rìn-ín músẹ́ ní oko àgbàdo àti gbágùdá ní àárọ̀',
+  imgScanCrop: 'Àgbẹ̀ tó mú fóònù láti ya fọ́tò ewé ohun ọ̀gbìn',
+  imgMixQuantity: 'Igo ìbomirin, ife wíwọn àti ìbọ̀wọ́ lórí tábìlì igi',
+  imgMarketProduce: 'Àwọn agbọ̀n tòmátì, àgbàdo, iṣu, ẹ̀wà àti ata',
+  imgFarmField: 'Ìlà àgbàdo àti gbágùdá aláwọ̀ ewé ní àárọ̀',
+  imgCropRecord: 'Àgbẹ̀ tó ń kọ̀wé sí ìwé ní ẹ̀gbẹ́ tòmátì àti ata',
+  imgCropMaize: 'Àgbàdo tuntun nínú agbọ̀n',
+  imgCropTubers: 'Iṣu àti gbágùdá tuntun lórí ẹní',
+  imgSampleMaize: 'Fọ́tò ewé àgbàdo ní tòsí',
+  imgSampleTomato: 'Fọ́tò ewé tòmátì ní tòsí',
+  imgSampleCocoa: 'Ewé kòkó aláwọ̀ ewé tó dán',
+  imgStepPhoto: 'Yíya fọ́tò ewé ohun ọ̀gbìn pẹ̀lú fóònù',
+  imgStepAnswer: 'Wíwọn omi àti ohun èlò lórí tábìlì',
+  imgStepSell: 'Èso oko tuntun tó ṣetán fún ọjà',
+  shCategoriesTitle: 'Ìpín ọjà',
+  shAllCategories: 'Gbogbo',
 };
 
 const ig: Translations = {
@@ -5583,6 +5631,22 @@ const ig: Translations = {
   prSignOutTitle: 'Pụọ?',
   prSignOutBody: 'Data gị ga-anọ n’enweghị nsogbu na ekwentị a. Ị nwere ike ịbanye ọzọ na nọmba ekwentị na PIN gị.',
   prDone: 'Emechala',
+  imgHeroFarmer: 'Onye ọrụ ugbo na-amụmụ ọnụ ọchị n’ubi ọka na akpụ n’ụtụtụ',
+  imgScanCrop: 'Onye ọrụ ugbo ji ekwentị ese foto akwụkwọ osisi',
+  imgMixQuantity: 'Mmiri ịgba mmiri, iko atụ na uwe aka n’elu tebụl osisi',
+  imgMarketProduce: 'Nkata tomato, ọka, ji, agwa na ose ọhụrụ',
+  imgFarmField: 'Ahịrị akpụ na ọka na-acha akwụkwọ ndụ n’ụtụtụ',
+  imgCropRecord: 'Onye ọrụ ugbo na-ede ihe n’akwụkwọ n’akụkụ tomato na ose',
+  imgCropMaize: 'Ọka ọhụrụ n’ime nkata',
+  imgCropTubers: 'Ji na akpụ ọhụrụ n’elu ute',
+  imgSampleMaize: 'Foto akwụkwọ ọka n’ebe dị nso',
+  imgSampleTomato: 'Foto akwụkwọ tomato n’ebe dị nso',
+  imgSampleCocoa: 'Akwụkwọ koko na-acha akwụkwọ ndụ',
+  imgStepPhoto: 'Ise foto akwụkwọ osisi na ekwentị',
+  imgStepAnswer: 'Ịtụ mmiri na ọgwụ n’elu tebụl',
+  imgStepSell: 'Ihe ọkụkụ ọhụrụ dị njikere maka ahịa',
+  shCategoriesTitle: 'Ụdị ngwa ahịa',
+  shAllCategories: 'Niile',
 };
 
 const ha: Translations = {
@@ -6979,6 +7043,22 @@ const ha: Translations = {
   prSignOutTitle: 'Fita?',
   prSignOutBody: 'Bayananka za su kasance lafiya a wannan wayar. Za ka iya sake shiga da lambar waya da PIN ɗinka.',
   prDone: 'An gama',
+  imgHeroFarmer: 'Manomi yana murmushi a gonar masara da rogo da safe',
+  imgScanCrop: 'Manomi yana ɗaukar hoton ganye da waya',
+  imgMixQuantity: 'Gwangwanin ban ruwa, kofin awo da safar hannu a kan tebur',
+  imgMarketProduce: 'Kwandon tumatir, masara, doya, wake da barkono',
+  imgFarmField: 'Layukan rogo da masara kore a gonar safe',
+  imgCropRecord: 'Manomi yana rubutu a littafi kusa da tumatir da barkono',
+  imgCropMaize: 'Sabuwar masara a cikin kwando',
+  imgCropTubers: 'Sabuwar doya da rogo a kan tabarma',
+  imgSampleMaize: 'Hoton ganyen masara daga kusa',
+  imgSampleTomato: 'Hoton ganyen tumatir daga kusa',
+  imgSampleCocoa: 'Ganyen koko kore masu kyalli',
+  imgStepPhoto: 'Ɗaukar hoton ganye da waya',
+  imgStepAnswer: 'Auna ruwa da magani a kan tebur',
+  imgStepSell: 'Amfanin gona a shirye don kasuwa',
+  shCategoriesTitle: 'Rukunan shago',
+  shAllCategories: 'Duka',
 };
 
 export const TRANSLATIONS: Record<Language, Translations> = {

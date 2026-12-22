@@ -17,7 +17,8 @@ import {
   Square,
   Volume2,
 } from 'lucide-react';
-import type { Language } from '../lib/constants';
+import { IMAGES, type Language } from '../lib/constants';
+import { AppPhoto } from './AppPhoto';
 import { buildAskContext, type AskContextPayload } from '../lib/askContext';
 import { formatMessage, type Translations } from '../lib/i18n';
 import {
@@ -586,8 +587,19 @@ export function AskVoiceScreen({
 
       {/* Conversation Answers */}
       {turns.length === 0 ? (
-        <section className="rounded-3xl bg-white border border-[#E2E7DF] p-6 sm:p-8 text-center space-y-2">
-          <HelpCircle className="h-10 w-10 text-[#4D7C0F] mx-auto" strokeWidth={1.6} aria-hidden="true" />
+        <section className="rounded-2xl bg-white border border-[#E2E7DF] p-6 sm:p-8 text-center space-y-4 shadow-sm">
+          <div className="mx-auto max-w-sm">
+            <AppPhoto
+              src={IMAGES.farmField}
+              alt={t.imgFarmField}
+              width={800}
+              height={500}
+              aspectClass="aspect-[16/10]"
+              roundedClass="rounded-2xl"
+              fallbackIcon={HelpCircle}
+              fallbackLabel={t.avEmptyTitle}
+            />
+          </div>
           <h2 className="font-display text-[22px] font-black text-[#17201A]">
             {t.avEmptyTitle}
           </h2>

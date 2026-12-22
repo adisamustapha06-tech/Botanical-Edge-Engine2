@@ -1,0 +1,99 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Lato", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Atkinson Hyperlegible", ui-sans-serif, system-ui, sans-serif;
+  --color-bee-canvas: #F5F6F4;
+  --color-bee-surface: #FFFFFF;
+  --color-bee-subtle: #ECEFE9;
+  --color-bee-border: #D9DFD6;
+  --color-bee-ink: #17201A;
+  --color-bee-muted: #4C5950;
+  --color-bee-green: #14532D;
+  --color-bee-green-hover: #0F3F22;
+  --color-bee-green-soft: #E8F1EC;
+  --color-bee-lime: #84CC16;
+  --color-bee-lime-bright: #A3E635;
+  --color-bee-lime-dark: #4D7C0F;
+  --color-bee-amber: #B45309;
+  --color-bee-amber-soft: #FEF3E2;
+  --color-bee-danger: #991B1B;
+  --color-bee-danger-soft: #FEE2E2;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    color: var(--color-bee-ink);
+    background-color: var(--color-bee-canvas);
+  }
+
+  h1, h2, h3, .font-display {
+    font-family: var(--font-display);
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+html[data-reduce-motion="true"] *,
+html[data-reduce-motion="true"] *::before,
+html[data-reduce-motion="true"] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
+}
+
+html[data-high-contrast="true"] {
+  --color-bee-canvas: #FFFFFF;
+  --color-bee-surface: #FFFFFF;
+  --color-bee-ink: #000000;
+  --color-bee-muted: #17201A;
+  --color-bee-border: #17201A;
+  --color-bee-green: #0B3B1E;
+}
+
+html[data-high-contrast="true"] body {
+  background-color: #FFFFFF !important;
+  color: #000000 !important;
+}
+
+html[data-high-contrast="true"] section,
+html[data-high-contrast="true"] article,
+html[data-high-contrast="true"] input,
+html[data-high-contrast="true"] select,
+html[data-high-contrast="true"] textarea {
+  border-color: #17201A !important;
+  border-width: 2px !important;
+}
+
+html[data-high-contrast="true"] .text-\[\#4C5950\] {
+  color: #17201A !important;
+}
+
+@media print {
+  header,
+  nav {
+    display: none !important;
+  }
+
+  main {
+    padding-top: 0 !important;
+    padding-bottom: 0 !important;
+  }
+
+  body,
+  html {
+    background: #FFFFFF !important;
+  }
+}

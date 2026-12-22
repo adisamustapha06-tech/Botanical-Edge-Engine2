@@ -1,0 +1,6 @@
+{
+  "name": "BEE",
+  "description": "Keep your farm and buying records safe on this phone. Sign in, create a Farmer or Buyer account, or continue as a guest in English, Yoruba, Igbo, or Hausa.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

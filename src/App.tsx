@@ -49,7 +49,10 @@ import { BrandMark } from './components/BrandMark';
 import { ComingSoonScreen } from './components/ComingSoonScreen';
 import { ConfirmDialog } from './components/ConfirmDialog';
 import { CreateAccountScreen } from './components/CreateAccountScreen';
+import { CropCodexScreen } from './components/CropCodexScreen';
 import { CropRecordScreen } from './components/CropRecordScreen';
+import { CODEX_CROPS, type CodexCrop } from './lib/codex';
+import type { CropOption } from './lib/scanConfig';
 import { FarmMapScreen } from './components/FarmMapScreen';
 import { FarmRecordsScreen } from './components/FarmRecordsScreen';
 import { FullScreenMenu } from './components/FullScreenMenu';
@@ -92,7 +95,7 @@ import {
 } from './lib/teamService';
 
 type AuthView = 'welcome' | 'create' | 'signin' | 'team_signin';
-type AppScreen = 'home' | 'scan' | 'saved_scan' | 'history' | 'crop_record' | 'farm_records' | 'farm_map' | 'team_access' | 'mix' | 'voice' | 'sell' | 'profile' | 'privacy' | 'shortcuts' | 'coming_soon' | 'no_access';
+type AppScreen = 'home' | 'scan' | 'saved_scan' | 'history' | 'crop_record' | 'farm_records' | 'farm_map' | 'team_access' | 'mix' | 'voice' | 'codex' | 'sell' | 'profile' | 'privacy' | 'shortcuts' | 'coming_soon' | 'no_access';
 
 export default function App() {
   const [teamSession, setTeamSession] = useState<TeamSession | null>(() => getActiveTeamSession());
@@ -121,6 +124,10 @@ export default function App() {
   const [selectedScanRecord, setSelectedScanRecord] = useState<StoredScanRecord | null>(null);
   const [selectedScanPhotoUrl, setSelectedScanPhotoUrl] = useState('');
   const [scanRefreshTick, setScanRefreshTick] = useState(0);
+  const [codexInitialEntryId, setCodexInitialEntryId] = useState<string | null>(null);
+  const [codexInitialCrop, setCodexInitialCrop] = useState<CodexCrop | null>(null);
+  const [scanInitialCrop, setScanInitialCrop] = useState<CropOption | undefined>(undefined);
+  const [voiceInitialQuestion, setVoiceInitialQuestion] = useState<string>('');
   const [menuOpen, setMenuOpen] = useState(false);
   const [confirmSignOutOpen, setConfirmSignOutOpen] = useState(false);
 
@@ -357,8 +364,17 @@ export default function App() {
       return;
     }
     if (key === 'voice') {
+      setVoiceInitialQuestion('');
       setActiveFeature('voice');
       setActiveScreen('voice');
+      window.scrollTo({ top: 0 });
+      return;
+    }
+    if (key === 'codex') {
+      setCodexInitialEntryId(null);
+      setCodexInitialCrop(null);
+      setActiveFeature('codex');
+      setActiveScreen('codex');
       window.scrollTo({ top: 0 });
       return;
     }
@@ -394,6 +410,26 @@ export default function App() {
     setAttachedScan(payload);
     setActiveFeature('crop_record');
     setActiveScreen('crop_record');
+    window.scrollTo({ top: 0 });
+  };
+
+  const handleOpenCodexEntry = (entryId: string) => {
+    setShowProPlaceholder(false);
+    setCodexInitialCrop(null);
+    setCodexInitialEntryId(entryId);
+    setActiveFeature('codex');
+    setActiveScreen('codex');
+    window.scrollTo({ top: 0 });
+  };
+
+  const handleOpenCodexForCrop = (cropText: string) => {
+    setShowProPlaceholder(false);
+    const norm = cropText.trim().toLowerCase();
+    const matched = CODEX_CROPS.find((c) => norm.includes(c)) ?? null;
+    setCodexInitialEntryId(null);
+    setCodexInitialCrop(matched);
+    setActiveFeature('codex');
+    setActiveScreen('codex');
     window.scrollTo({ top: 0 });
   };
 
@@ -733,10 +769,12 @@ export default function App() {
               user={user}
               storageUserId={effectiveOwnerId}
               hideQuota={Boolean(teamSession)}
+              initialCrop={scanInitialCrop}
               onBackToHome={handleGoHome}
               onOpenProPlaceholder={handleOpenProPlaceholder}
               onOpenMixWithResult={handleOpenMixWithResult}
               onOpenCropRecordWithResult={handleOpenCropRecordWithResult}
+              onOpenCodexEntry={handleOpenCodexEntry}
               onRealScanSaved={() => setScanRefreshTick((n) => n + 1)}
             />
           </div>
@@ -763,6 +801,7 @@ export default function App() {
               onBackToHome={handleGoHome}
               onOpenMixWithResult={handleOpenMixWithResult}
               onOpenCropRecordWithResult={handleOpenCropRecordWithResult}
+              onOpenCodexEntry={handleOpenCodexEntry}
               onRecordUpdated={() => {
                 setScanRefreshTick((n) => n + 1);
                 const refreshed = getStoredScanById(effectiveOwnerId, selectedScanRecord.id);
@@ -810,7 +849,34 @@ export default function App() {
               language={language}
               userId={effectiveOwnerId}
               activeScanId={attachedScan?.scanId ?? selectedScanRecord?.id}
+              initialQuestion={voiceInitialQuestion}
               onBackToHome={handleGoHome}
+              onNotify={showToast}
+            />
+          </div>
+        )}
+
+        {activeScreen === 'codex' && (
+          <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-4 sm:pt-6">
+            <CropCodexScreen
+              language={language}
+              userId={effectiveOwnerId}
+              actor={currentActor}
+              initialEntryId={codexInitialEntryId}
+              initialCrop={codexInitialCrop}
+              onBackToHome={handleGoHome}
+              onScanCrop={(crop) => {
+                setScanInitialCrop(crop);
+                setActiveFeature('scan');
+                setActiveScreen('scan');
+                window.scrollTo({ top: 0 });
+              }}
+              onAskVoice={(q) => {
+                setVoiceInitialQuestion(q);
+                setActiveFeature('voice');
+                setActiveScreen('voice');
+                window.scrollTo({ top: 0 });
+              }}
               onNotify={showToast}
             />
           </div>
@@ -868,6 +934,7 @@ export default function App() {
               onBackToHome={handleGoHome}
               onOpenSavedScan={(id) => void handleOpenSavedScan(id)}
               onSellHarvest={handleSellHarvest}
+              onOpenCodexForCrop={handleOpenCodexForCrop}
               onNotify={showToast}
             />
           </div>

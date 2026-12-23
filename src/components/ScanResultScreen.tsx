@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import {
   AlertTriangle,
   ArrowLeft,
+  BookOpen,
   BookmarkPlus,
   Bug,
   CalendarClock,
@@ -44,6 +45,8 @@ import {
   type ScanFeedback,
   type TreatedInfo,
 } from '../lib/scanStorage';
+import { getCodexEntryText, searchCodex } from '../lib/codex';
+import { CODEX_UI } from '../lib/codexTranslations';
 import type { Translations } from '../lib/i18n';
 
 export interface AttachedScanPayload {
@@ -77,6 +80,7 @@ interface ScanResultScreenProps {
   onBackToHome: () => void;
   onOpenMixWithResult: (payload: AttachedScanPayload) => void;
   onOpenCropRecordWithResult: (payload: AttachedScanPayload) => void;
+  onOpenCodexEntry?: (entryId: string) => void;
   onRecordUpdated?: () => void;
 }
 
@@ -122,6 +126,7 @@ export function ScanResultScreen({
   onBackToHome,
   onOpenMixWithResult,
   onOpenCropRecordWithResult,
+  onOpenCodexEntry,
   onRecordUpdated,
 }: ScanResultScreenProps) {
   const [speechState, setSpeechState] = useState<SpeechState>('idle');
@@ -1134,6 +1139,49 @@ export function ScanResultScreen({
               <span>{t.resHowMuchBtn}</span>
             </button>
           </section>
+
+          {/* 6b. MATCHING CODEX GUIDE */}
+          {onOpenCodexEntry &&
+            result.problem_type !== 'healthy' &&
+            result.problem_type !== 'unclear' &&
+            (() => {
+              const codexHit = searchCodex(
+                `${result.problem_name} ${(result.visible_symptoms || []).join(' ')}`,
+                result.crop_identified,
+                { language, limit: 1 },
+              )[0];
+              if (!codexHit) return null;
+              const loc = getCodexEntryText(codexHit, language);
+              const codexUi = CODEX_UI[language];
+              return (
+                <section className="rounded-3xl bg-white border-2 border-[#C9D2C5] p-5 sm:p-6 space-y-3">
+                  <div className="flex items-start gap-3">
+                    <BookOpen
+                      className="h-6 w-6 text-[#4D7C0F] shrink-0 mt-0.5"
+                      aria-hidden="true"
+                    />
+                    <div className="space-y-1">
+                      <h2 className="font-display text-[20px] font-black text-[#14532D]">
+                        {codexUi.scanCodexLinkTitle}
+                      </h2>
+                      <p className="text-[18px] font-bold text-[#17201A]">
+                        {loc.name} · {codexUi.crops[codexHit.crop]}
+                      </p>
+                      <p className="text-[18px] text-[#4C5950] leading-snug">
+                        {loc.symptomsShort}
+                      </p>
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => onOpenCodexEntry(codexHit.id)}
+                    className="w-full sm:w-auto min-h-[56px] rounded-2xl border-2 border-[#14532D] bg-[#E8F1EC] px-6 text-[18px] font-bold text-[#14532D] hover:bg-[#D5E8DC] cursor-pointer"
+                  >
+                    {codexUi.scanCodexOpenBtn}
+                  </button>
+                </section>
+              );
+            })()}
 
           {/* 7. SAFETY CARD (amber outline, warning icon) */}
           <section

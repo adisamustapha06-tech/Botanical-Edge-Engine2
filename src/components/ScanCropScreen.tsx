@@ -41,10 +41,12 @@ interface ScanCropScreenProps {
   user: UserProfile;
   storageUserId?: string;
   hideQuota?: boolean;
+  initialCrop?: CropOption;
   onBackToHome: () => void;
   onOpenProPlaceholder: () => void;
   onOpenMixWithResult: (payload: AttachedScanPayload) => void;
   onOpenCropRecordWithResult: (payload: AttachedScanPayload) => void;
+  onOpenCodexEntry?: (entryId: string) => void;
   onRealScanSaved: () => void;
 }
 
@@ -68,15 +70,17 @@ export function ScanCropScreen({
   user,
   storageUserId,
   hideQuota = false,
+  initialCrop,
   onBackToHome,
   onOpenProPlaceholder,
   onOpenMixWithResult,
   onOpenCropRecordWithResult,
+  onOpenCodexEntry,
   onRealScanSaved,
 }: ScanCropScreenProps) {
   const effectiveId = storageUserId ?? user.id;
   const savedSettings = getLastScanSettings(effectiveId);
-  const [crop, setCrop] = useState<CropOption>(savedSettings.crop);
+  const [crop, setCrop] = useState<CropOption>(initialCrop ?? savedSettings.crop);
   const [sector, setSector] = useState<string>(savedSettings.sector);
 
   const [usage, setUsage] = useState<ScanUsage>(() =>
@@ -113,6 +117,12 @@ export function ScanCropScreen({
   useEffect(() => {
     setUsage(getScanUsage(effectiveId, user.farmer.farmsForFamily));
   }, [effectiveId, user.farmer.farmsForFamily]);
+
+  useEffect(() => {
+    if (initialCrop) {
+      setCrop(initialCrop);
+    }
+  }, [initialCrop]);
 
   // Persist last crop + sector settings
   useEffect(() => {
@@ -475,6 +485,7 @@ export function ScanCropScreen({
         onBackToHome={onBackToHome}
         onOpenMixWithResult={onOpenMixWithResult}
         onOpenCropRecordWithResult={onOpenCropRecordWithResult}
+        onOpenCodexEntry={onOpenCodexEntry}
         onRecordUpdated={onRealScanSaved}
       />
     );

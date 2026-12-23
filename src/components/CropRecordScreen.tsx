@@ -3,6 +3,7 @@ import {
   AlertTriangle,
   Archive,
   ArrowLeft,
+  BookOpen,
   Calendar,
   Camera,
   CheckCircle2,
@@ -87,6 +88,7 @@ import {
   type CropTreatment,
 } from '../lib/cropRecordStorage';
 import { deductInputStockForTreatment } from '../lib/farmRecordsStorage';
+import { CODEX_UI } from '../lib/codexTranslations';
 import { formatMessage, type Translations } from '../lib/i18n';
 import { compressPhoto, createThumbnail, listStoredScans, type StoredScanRecord } from '../lib/scanStorage';
 import {
@@ -111,6 +113,7 @@ interface CropRecordScreenProps {
   onBackToHome: () => void;
   onOpenSavedScan: (scanId: string) => void;
   onSellHarvest: (payload: HarvestHandoverPayload) => void;
+  onOpenCodexForCrop?: (crop: string) => void;
   onNotify?: (message: string) => void;
 }
 
@@ -157,6 +160,7 @@ export function CropRecordScreen({
   onBackToHome,
   onOpenSavedScan,
   onSellHarvest,
+  onOpenCodexForCrop,
   onNotify,
 }: CropRecordScreenProps) {
   const isOwner = !teamSession;
@@ -1430,14 +1434,27 @@ export function CropRecordScreen({
             <span>{t.crBackToList}</span>
           </button>
 
-          <button
-            type="button"
-            onClick={() => setView('report')}
-            className="min-h-[56px] rounded-2xl bg-[#14532D] px-6 text-[18px] font-bold text-white hover:bg-[#0F3F22] inline-flex items-center gap-2.5 cursor-pointer"
-          >
-            <FileText className="h-5 w-5 shrink-0" aria-hidden="true" />
-            <span>{t.crCreateReportBtn}</span>
-          </button>
+          <div className="flex flex-wrap items-center gap-2.5">
+            {onOpenCodexForCrop && (
+              <button
+                type="button"
+                onClick={() => onOpenCodexForCrop(rec.crop)}
+                className="min-h-[56px] rounded-2xl border-2 border-[#14532D] bg-[#E8F1EC] px-5 text-[18px] font-bold text-[#14532D] hover:bg-[#D5E8DC] inline-flex items-center gap-2 cursor-pointer"
+              >
+                <BookOpen className="h-5 w-5 shrink-0 text-[#4D7C0F]" aria-hidden="true" />
+                <span>{CODEX_UI[language].cropRecordOpenCodexBtn}</span>
+              </button>
+            )}
+
+            <button
+              type="button"
+              onClick={() => setView('report')}
+              className="min-h-[56px] rounded-2xl bg-[#14532D] px-6 text-[18px] font-bold text-white hover:bg-[#0F3F22] inline-flex items-center gap-2.5 cursor-pointer"
+            >
+              <FileText className="h-5 w-5 shrink-0" aria-hidden="true" />
+              <span>{t.crCreateReportBtn}</span>
+            </button>
+          </div>
         </div>
 
         {renderLimitCard()}

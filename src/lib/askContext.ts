@@ -10,6 +10,7 @@ import {
 } from './cropRecordStorage';
 import { loadFarmRecords } from './farmRecordsStorage';
 import type { SavedMixCalculation } from './mixCalculator';
+import { searchCodex } from './codex';
 import {
   getLastScanSettings,
   listStoredScans,
@@ -275,6 +276,16 @@ export function buildAskContext(
     totalAreaText ||
     (latestMix ? `${latestMix.farmSize} ${latestMix.farmSizeUnit}` : null);
 
+  const codexQuery = [question, scan?.problem || '', scan?.crop || ''].join(' ').trim();
+  const codexMatches = codexQuery
+    ? searchCodex(codexQuery, scan?.crop || null, { limit: 3 }).map((entry) => ({
+        title: entry.name,
+        crop: entry.crop,
+        summary: `${entry.symptomsShort} First step: ${entry.firstSteps[0] ?? ''}`,
+      }))
+    : [];
+  if (codexMatches.length > 0) checkedSources.push('codex');
+
   return {
     currentScan: scan
       ? {
@@ -306,9 +317,8 @@ export function buildAskContext(
           isDemo: scan.isDemo,
         }
       : null,
-    // Crop Problem Codex & Price guide pages are not built in this version yet.
-    codexAvailable: false,
-    codexMatches: [],
+    codexAvailable: true,
+    codexMatches,
     cropRecord: matchedCrop
       ? {
           crop: matchedCrop.crop,

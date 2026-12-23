@@ -8,7 +8,7 @@
  * STRICT RULE: Never cache /api/scan or /api/ask responses.
  */
 
-const APP_VERSION = '2026-12-22-v2';
+const APP_VERSION = '2026-12-23-v3';
 const CACHE_NAME = `bee-shell-${APP_VERSION}`;
 const FONTS_CACHE = 'bee-fonts-v1';
 

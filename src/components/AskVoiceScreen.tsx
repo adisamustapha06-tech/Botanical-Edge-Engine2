@@ -20,6 +20,7 @@ import {
 import { IMAGES, type Language } from '../lib/constants';
 import { AppPhoto } from './AppPhoto';
 import { buildAskContext, type AskContextPayload } from '../lib/askContext';
+import { CODEX_UI } from '../lib/codexTranslations';
 import { formatMessage, type Translations } from '../lib/i18n';
 import {
   loadToneFeedback,
@@ -34,6 +35,7 @@ interface AskVoiceScreenProps {
   language: Language;
   userId: string;
   activeScanId?: string;
+  initialQuestion?: string;
   onBackToHome: () => void;
   onNotify?: (message: string) => void;
 }
@@ -68,10 +70,11 @@ export function AskVoiceScreen({
   language,
   userId,
   activeScanId,
+  initialQuestion,
   onBackToHome,
   onNotify,
 }: AskVoiceScreenProps) {
-  const [question, setQuestion] = useState('');
+  const [question, setQuestion] = useState(initialQuestion ?? '');
   const [usePidgin, setUsePidgin] = useState(false);
   const [loading, setLoading] = useState(false);
   const [simplifyingId, setSimplifyingId] = useState<string | null>(null);
@@ -100,6 +103,12 @@ export function AskVoiceScreen({
     () => buildAskContext(userId, question, activeScanId),
     [userId, question, activeScanId],
   );
+
+  useEffect(() => {
+    if (initialQuestion) {
+      setQuestion(initialQuestion);
+    }
+  }, [initialQuestion]);
 
   // Reset Pidgin toggle when user switches main app language away from English
   useEffect(() => {
@@ -480,8 +489,23 @@ export function AskVoiceScreen({
           </p>
         )}
 
+        {previewContext.codexMatches.length > 0 && (
+          <div className="rounded-2xl bg-[#EEF6EC] border border-[#C9D2C5] p-3.5 space-y-1.5">
+            <p className="text-sm font-bold text-[#14532D]">
+              {CODEX_UI[language].voiceCodexMatchedTitle}
+            </p>
+            <ul className="space-y-1 text-base text-[#17201A]">
+              {previewContext.codexMatches.map((m) => (
+                <li key={`${m.crop}-${m.title}`} className="font-bold">
+                  {m.title} ({m.crop})
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+
         <p className="text-sm text-[#4C5950] leading-relaxed">
-          {t.avCodexMissing} {t.avPriceMissing}
+          {previewContext.codexAvailable ? t.avPriceMissing : `${t.avCodexMissing} ${t.avPriceMissing}`}
         </p>
       </section>
 

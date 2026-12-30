@@ -8,7 +8,7 @@
  * STRICT RULE: Never cache /api/scan or /api/ask responses.
  */
 
-const APP_VERSION = '2026-12-23-v3';
+const APP_VERSION = '2026-12-30-v4';
 const CACHE_NAME = `bee-shell-${APP_VERSION}`;
 const FONTS_CACHE = 'bee-fonts-v1';
 
@@ -16,11 +16,11 @@ const APP_SHELL_URLS = [
   '/',
   '/index.html',
   '/manifest.webmanifest',
-  '/icon.svg',
-  '/pwa-192x192.png',
-  '/pwa-512x512.png',
-  '/pwa-maskable-512x512.png',
-  '/apple-touch-icon.png',
+  '/logo.png',
+  '/favicon.png',
+  '/icon-192.png',
+  '/icon-512.png',
+  '/icon-maskable-512.png',
   '/images/hero-farmer.jpg',
   '/images/market-produce.jpg',
   '/images/scan-crop.jpg',

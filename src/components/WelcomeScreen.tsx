@@ -71,8 +71,8 @@ export function WelcomeScreen({
     <div className="min-h-screen bg-[#F5F6F4] text-[#17201A] flex flex-col">
       {/* 1. Header: BEE on left, language switch on right */}
       <header className="w-full bg-white border-b border-[#E2E7DF]">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-14 flex items-center justify-between gap-4">
-          <BrandMark size="sm" />
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+          <BrandMark size="sm" subtitle={t.brandSubtitle} />
           <LanguageSwitch
             value={language}
             onChange={onLanguageChange}
